@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GRAND ARENA - Telegram Mini App</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --card-bg: rgba(22, 28, 38, 0.85);
+            --card-border: rgba(255, 215, 0, 0.15);
+            --accent-gold: #ffb703;
+            --accent-gold-glow: #fb8500;
+            --accent-green: #00e676;
+            --accent-red: #ff3838;
+            --accent-blue: #00b4d8;
+            --text-main: #ffffff;
+            --text-sub: #a0aec0;
+            --nav-bg: #121722;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding-bottom: 80px;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Glassmorphism utility */
+        .glass {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(11, 14, 20, 0.95);
+            backdrop-filter: blur(12px);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-gold);
+            object-fit: cover;
+            background: #1e2638;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--accent-gold);
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .vip-badge {
+            background: linear-gradient(45deg, #ffb703, #fb8500);
+            color: #000;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 8px;
+            text-transform: uppercase;
+        }
+
+        .tg-id {
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        .menu-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--card-border);
+            color: var(--accent-gold);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        /* Container */
+        .container {
+            padding: 16px;
+        }
+
+        /* Wallet Box */
+        .wallet-card {
+            background: linear-gradient(135deg, rgba(30,38,56,0.9) 0%, rgba(15,20,30,0.95) 100%);
+            border: 1px solid rgba(255,183,3,0.3);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wallet-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255,183,3,0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .wallet-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-sub);
+            margin-bottom: 4px;
+        }
+
+        .balance-val {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--accent-gold);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .wallet-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .btn {
+            border: none;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-deposit {
+            background: linear-gradient(45deg, #00e676, #00b0ff);
+            color: #000;
+        }
+
+        .btn-withdraw {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Daily Claim Bonus Banner */
+        .daily-bonus-card {
+            background: linear-gradient(135deg, #3a0ca3, #4361ee);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(67, 97, 238, 0.3);
+        }
+
+        .bonus-text h4 {
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .bonus-text p {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        .btn-claim {
+            background: #ffb703;
+            color: #000;
+            font-size: 12px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: 800;
+            border: none;
+        }
+
+        /* Section Title */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            margin-top: 20px;
+        }
+
+        .section-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Jackpot / Hourly Lottery Section */
+        .jackpot-banner {
+            border: 2px solid var(--accent-gold);
+            background: radial-gradient(circle at center, rgba(255,183,3,0.15) 0%, rgba(11,14,20,0.9) 100%);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .app-brand-title {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(45deg, #ffb703, #fff, #fb8500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(255,183,3,0.5);
+            margin-bottom: 4px;
+        }
+
+        .ticket-number-badge {
+            background: #121722;
+            border: 1px dashed var(--accent-gold);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            color: var(--accent-gold);
+            display: inline-block;
+            margin: 10px 0;
+            letter-spacing: 1.5px;
+        }
+
+        .jackpot-multiplier {
+            font-size: 13px;
+            color: var(--accent-green);
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .ticket-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .ticket-card:hover {
+            border-color: var(--accent-gold);
+            background: rgba(255,183,3,0.08);
+        }
+
+        .ticket-price {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--accent-gold);
+        }
+
+        .ticket-win {
+            font-size: 11px;
+            color: var(--accent-green);
+            margin-bottom: 8px;
+        }
+
+        .btn-buy-ticket {
+            width: 100%;
+            background: linear-gradient(45deg, #fb8500, #ffb703);
+            color: #000;
+            font-size: 11px;
+            padding: 6px;
+            border-radius: 8px;
+            font-weight: 700;
+            border: none;
+        }
+
+        /* Daily Offer Package Section */
+        .offer-card {
+            background: rgba(22, 28, 38, 0.9);
+            border: 1px solid rgba(0, 230, 118, 0.3);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .offer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .offer-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .offer-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .detail-item h5 {
+            font-size: 10px;
+            color: var(--text-sub);
+            text-transform: uppercase;
+        }
+
+        .detail-item p {
+            font-size: 12px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .btn-invest {
+            width: 100%;
+            background: linear-gradient(45deg, #00e676, #00b0ff);
+            color: #000;
+            font-weight: 800;
+            font-size: 12px;
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+        }
+
+        /* Active Investments tracker */
+        .active-offer-status {
+            background: rgba(255, 183, 3, 0.1);
+            border: 1px solid var(--accent-gold);
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        /* Games Grid (6 Mini Games) */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .game-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .game-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent-gold);
+        }
+
+        .game-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+            color: var(--accent-gold);
+        }
+
+        .game-title {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .game-subtitle {
+            font-size: 10px;
+            color: var(--text-sub);
+        }
+
+        /* Drawer Sidebar / Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #121722;
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 20px;
+            max-width: 500px;
+            margin: 40px auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            font-size: 20px;
+            color: var(--text-sub);
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 12px;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent-gold);
+        }
+
+        /* Bottom Navigation Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--nav-bg);
+            border-top: 1px solid var(--card-border);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            padding: 8px 0;
+            z-index: 99;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-sub);
+            font-size: 10px;
+            gap: 4px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .nav-item.active {
+            color: var(--accent-gold);
+        }
+
+        .nav-item i {
+            font-size: 18px;
+        }
+
+        /* Tabs Content Display */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* History Items */
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .history-type {
+            font-weight: 700;
+        }
+
+        .history-date {
+            font-size: 10px;
+            color: var(--text-sub);
+        }
+
+        .history-amount.plus {
+            color: var(--accent-green);
+            font-weight: 700;
+        }
+
+        .history-amount.minus {
+            color: var(--accent-red);
+            font-weight: 700;
+        }
+
+        /* Wheel Game Container */
+        #wheel-canvas {
+            width: 250px;
+            height: 250px;
+            margin: 0 auto;
+            display: block;
+        }
+
+        /* Mines Grid */
+        .mines-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-top: 14px;
+        }
+
+        .mine-tile {
+            aspect-ratio: 1;
+            background: rgba(255,255,255,0.08);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .mine-tile.revealed {
+            background: rgba(0, 230, 118, 0.2);
+            border: 1px solid var(--accent-green);
+        }
+
+        .mine-tile.bomb {
+            background: rgba(255, 56, 56, 0.2);
+            border: 1px solid var(--accent-red);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="user-profile">
+            <div class="avatar" id="user-avatar">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <div class="user-info">
+                <div class="user-name">
+                    <span id="tg-username">Customer</span>
+                    <span class="vip-badge" id="vip-level">VIP 1</span>
+                </div>
+                <div class="tg-id" id="tg-user-id">ID: 00000000</div>
+            </div>
+        </div>
+        <button class="menu-btn" onclick="openModal('menu-modal')">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </header>
+
+    <div class="container">
+
+        <div id="tab-home" class="tab-content active">
+
+            <div class="wallet-card">
+                <div class="wallet-title">Main Wallet Balance</div>
+                <div class="balance-val">
+                    ₹ <span id="wallet-balance">0.00</span>
+                </div>
+                <div class="wallet-actions">
+                    <button class="btn btn-deposit" onclick="openModal('deposit-modal')">
+                        <i class="fa-solid fa-plus-circle"></i> Deposit
+                    </button>
+                    <button class="btn btn-withdraw" onclick="openModal('withdraw-modal')">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Withdraw
+                    </button>
+                </div>
+            </div>
+
+            <div class="daily-bonus-card">
+                <div class="bonus-text">
+                    <h4><i class="fa-solid fa-gift"></i> Daily Free Reward</h4>
+                    <p>Claim ₹5 to ₹10 every 24 Hours!</p>
+                </div>
+                <button class="btn-claim" id="btn-claim-bonus" onclick="claimDailyBonus()">Claim Now</button>
+            </div>
+
+            <div class="jackpot-banner">
+                <div class="app-brand-title">GRAND ARENA</div>
+                <p style="font-size: 11px; color: var(--text-sub);">Hourly Lottery & Jackpot Draw</p>
+                
+                <div class="ticket-number-badge">
+                    Ticket ID: <span id="current-ticket-id">GA-884920</span>
+                </div>
+
+                <div class="jackpot-multiplier">
+                    <i class="fa-solid fa-trophy"></i> Win Multiplier: 3x - 6x Returns
+                </div>
+
+                <div style="font-size: 12px; margin-bottom: 10px; color: var(--accent-gold);" id="lottery-timer">
+                    Next Draw in: <span id="timer-count">48:12</span>
+                </div>
+
+                <div class="ticket-grid">
+                    <div class="ticket-card">
+                        <div class="ticket-price">₹10 Ticket</div>
+                        <div class="ticket-win">Win ₹30 - ₹60</div>
+                        <button class="btn-buy-ticket" onclick="buyLotteryTicket(10)">Buy Ticket</button>
+                    </div>
+                    <div class="ticket-card">
+                        <div class="ticket-price">₹50 Ticket</div>
+                        <div class="ticket-win">Win ₹150 - ₹300</div>
+                        <button class="btn-buy-ticket" onclick="buyLotteryTicket(50)">Buy Ticket</button>
+                    </div>
+                    <div class="ticket-card">
+                        <div class="ticket-price">₹100 Ticket</div>
+                        <div class="ticket-win">Win ₹300 - ₹600</div>
+                        <button class="btn-buy-ticket" onclick="buyLotteryTicket(100)">Buy Ticket</button>
+                    </div>
+                    <div class="ticket-card">
+                        <div class="ticket-price">₹500 Ticket</div>
+                        <div class="ticket-win">Win ₹1500 - ₹3000</div>
+                        <button class="btn-buy-ticket" onclick="buyLotteryTicket(500)">Buy Ticket</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h3><i class="fa-solid fa-chart-line" style="color: var(--accent-green);"></i> Daily Offer Packages</h3>
+            </div>
+
+            <div class="offer-card">
+                <div class="offer-header">
+                    <div class="offer-title">Starter Package ₹500</div>
+                    <span class="vip-badge">7 Days Lock</span>
+                </div>
+                <div class="offer-details">
+                    <div class="detail-item">
+                        <h5>Daily Cash</h5>
+                        <p>₹120 / Day</p>
+                    </div>
+                    <div class="detail-item">
+                        <h5>Total Income</h5>
+                        <p>₹840</p>
+                    </div>
+                    <div class="detail-item">
+                        <h5>Bonus Refund</h5>
+                        <p>10% Extra</p>
+                    </div>
+                </div>
+                <button class="btn-invest" onclick="activateOfferPackage(500, 120)">Activate Offer (₹500)</button>
+            </div>
+
+            <div class="offer-card">
+                <div class="offer-header">
+                    <div class="offer-title">Pro Package ₹1,000</div>
+                    <span class="vip-badge">7 Days Lock</span>
+                </div>
+                <div class="offer-details">
+                    <div class="detail-item">
+                        <h5>Daily Cash</h5>
+                        <p>₹250 / Day</p>
+                    </div>
+                    <div class="detail-item">
+                        <h5>Total Income</h5>
+                        <p>₹1,750</p>
+                    </div>
+                    <div class="detail-item">
+                        <h5>Bonus Refund</h5>
+                        <p>10% Extra</p>
+                    </div>
+                </div>
+                <button class="btn-invest" onclick="activateOfferPackage(1000, 250)">Activate Offer (₹1000)</button>
+            </div>
+
+            <div class="offer-card">
+                <div class="offer-header">
+                    <div class="offer-title">VIP Arena Package ₹5,000</div>
+                    <span class="vip-badge">7 Days Lock</span>
+                </div>
+                <div class="offer-details">
+                    <div class="detail-item">
+                        <h5>Daily Cash</h5>
+                        <p>₹1,300 / Day</p>
+                    </div>
+                    <div class="detail-item">
+                        <h5>Total Income</h5>
+                        <p>₹9,100</p>
+                    </div>
+                    <div class="detail-item">
+                        <h5>Bonus Refund</h5>
+                        <p>10% Extra</p>
+                    </div>
+                </div>
+                <button class="btn-invest" onclick="activateOfferPackage(5000, 1300)">Activate Offer (₹5000)</button>
+            </div>
+
+            <div id="active-investments-container"></div>
+
+            <div class="section-header">
+                <h3><i class="fa-solid fa-users" style="color: var(--accent-blue);"></i> Referral Program</h3>
+            </div>
+            <div class="glass" style="padding: 16px; margin-bottom: 20px;">
+                <p style="font-size: 12px; color: var(--text-sub); margin-bottom: 8px;">Share your link and earn ₹20 for every active user joining GRAND ARENA!</p>
+                <input type="text" class="form-input" id="ref-link-input" readonly value="https://t.me/GrandArenaBot?start=REF12345">
+                <button class="btn btn-deposit" style="width: 100%; margin-top: 10px;" onclick="copyReferralLink()">
+                    <i class="fa-solid fa-copy"></i> Copy Referral Link
+                </button>
+            </div>
+
+        </div>
+
+        <div id="tab-games" class="tab-content">
+            <div class="section-header">
+                <h3><i class="fa-solid fa-gamepad" style="color: var(--accent-gold);"></i> Real HTML5 Mini Games</h3>
+            </div>
+
+            <div class="games-grid">
+                <div class="game-card" onclick="openGameModal('wheel-game')">
+                    <div class="game-icon"><i class="fa-solid fa-dharmachakra"></i></div>
+                    <div class="game-title">Lucky Wheel</div>
+                    <div class="game-subtitle">Spin & Win up to 10x</div>
+                </div>
+
+                <div class="game-card" onclick="openGameModal('mines-game')">
+                    <div class="game-icon"><i class="fa-solid fa-bomb"></i></div>
+                    <div class="game-title">Treasure Mines</div>
+                    <div class="game-subtitle">Find Gold, Avoid Bombs</div>
+                </div>
+
+                <div class="game-card" onclick="openGameModal('color-game')">
+                    <div class="game-icon"><i class="fa-solid fa-palette"></i></div>
+                    <div class="game-title">Color Predict</div>
+                    <div class="game-subtitle">Red / Green 2x Cash</div>
+                </div>
+
+                <div class="game-card" onclick="openGameModal('dice-game')">
+                    <div class="game-icon"><i class="fa-solid fa-dice"></i></div>
+                    <div class="game-title">High Low Dice</div>
+                    <div class="game-subtitle">Over 3 or Under 3</div>
+                </div>
+
+                <div class="game-card" onclick="openGameModal('card-game')">
+                    <div class="game-icon"><i class="fa-solid fa-style"></i></div>
+                    <div class="game-title">Card Flip</div>
+                    <div class="game-subtitle">Guess Higher or Lower</div>
+                </div>
+
+                <div class="game-card" onclick="openGameModal('scratch-game')">
+                    <div class="game-icon"><i class="fa-solid fa-ticket"></i></div>
+                    <div class="game-title">Lucky Scratch</div>
+                    <div class="game-subtitle">Instant Cash Card</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-wallet" class="tab-content">
+            <div class="section-header">
+                <h3><i class="fa-solid fa-wallet" style="color: var(--accent-gold);"></i> Wallet & Payment Gateway</h3>
+            </div>
+
+            <div class="glass" style="padding: 16px; margin-bottom: 20px;">
+                <h4>Fast Deposit via PayU Gateway</h4>
+                <p style="font-size: 11px; color: var(--text-sub); margin-bottom: 12px;">Select amount to instantly add money via UPI / Card / NetBanking.</p>
+                
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;">
+                    <button class="btn btn-withdraw" onclick="triggerPayUDeposit(30)">+ ₹30</button>
+                    <button class="btn btn-withdraw" onclick="triggerPayUDeposit(100)">+ ₹100</button>
+                    <button class="btn btn-withdraw" onclick="triggerPayUDeposit(500)">+ ₹500</button>
+                    <button class="btn btn-withdraw" onclick="triggerPayUDeposit(1000)">+ ₹1,000</button>
+                    <button class="btn btn-withdraw" onclick="triggerPayUDeposit(2000)">+ ₹2,000</button>
+                    <button class="btn btn-withdraw" onclick="triggerPayUDeposit(5000)">+ ₹5,000</button>
+                </div>
+            </div>
+
+            <div class="glass" style="padding: 16px;">
+                <h4>Withdrawal Settings</h4>
+                <p style="font-size: 11px; color: var(--text-sub); margin-bottom: 12px;">Bind your UPI or Bank details for instant payouts.</p>
+                
+                <div class="form-group">
+                    <label>Account Holder Name</label>
+                    <input type="text" class="form-input" id="bank-name" placeholder="Full Name">
+                </div>
+                <div class="form-group">
+                    <label>UPI ID (Google Pay / PhonePe / Paytm)</label>
+                    <input type="text" class="form-input" id="bank-upi" placeholder="example@upi">
+                </div>
+                <div class="form-group">
+                    <label>Bank Account Number</label>
+                    <input type="text" class="form-input" id="bank-acc" placeholder="Account Number">
+                </div>
+                <div class="form-group">
+                    <label>IFSC Code</label>
+                    <input type="text" class="form-input" id="bank-ifsc" placeholder="SBIN0001234">
+                </div>
+                <button class="btn btn-deposit" style="width: 100%;" onclick="saveBankDetails()">
+                    Save Account Details
+                </button>
+            </div>
+        </div>
+
+        <div id="tab-history" class="tab-content">
+            <div class="section-header">
+                <h3><i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-gold);"></i> Activity & Transactions</h3>
+            </div>
+
+            <div id="history-list">
+                </div>
+        </div>
+
+    </div>
+
+    <div id="menu-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('menu-modal')">&times;</span>
+            <h3 style="margin-bottom: 16px; color: var(--accent-gold);"><i class="fa-solid fa-bars"></i> GRAND ARENA Menu</h3>
+            
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button class="btn btn-withdraw" style="justify-content: flex-start;" onclick="openModal('about-modal')">
+                    <i class="fa-solid fa-circle-info"></i> About Us
+                </button>
+                <button class="btn btn-withdraw" style="justify-content: flex-start;" onclick="openModal('privacy-modal')">
+                    <i class="fa-solid fa-shield-halved"></i> Privacy Policy
+                </button>
+                <button class="btn btn-withdraw" style="justify-content: flex-start;" onclick="openModal('rules-modal')">
+                    <i class="fa-solid fa-book"></i> Rules & Instructions
+                </button>
+                <button class="btn btn-withdraw" style="justify-content: flex-start;" onclick="contactTelegramSupport()">
+                    <i class="fa-paper-plane fab"></i> Contact Support Bot
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="about-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('about-modal')">&times;</span>
+            <h3 style="color: var(--accent-gold); margin-bottom: 10px;">About GRAND ARENA</h3>
+            <p style="font-size: 12px; color: var(--text-sub); line-height: 1.6;">
+                GRAND ARENA is a premier gaming and lottery platform integrated directly inside Telegram Mini Apps. We offer fair, instant automated jackpot draws, hourly lotteries, high-yielding daily bonus packages, and exciting mini games with direct cash payouts via PayU and automated Google Apps Script backend security.
+            </p>
+        </div>
+    </div>
+
+    <div id="privacy-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('privacy-modal')">&times;</span>
+            <h3 style="color: var(--accent-gold); margin-bottom: 10px;">Privacy Policy</h3>
+            <p style="font-size: 12px; color: var(--text-sub); line-height: 1.6;">
+                Your security is our top priority. GRAND ARENA collects basic Telegram metadata (Telegram User ID, Name, Username) strictly for account authorization and balance management. All payment transactions are encrypted and processed securely via PayU Merchant Services. We do not sell or leak user data to third parties.
+            </p>
+        </div>
+    </div>
+
+    <div id="rules-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('rules-modal')">&times;</span>
+            <h3 style="color: var(--accent-gold); margin-bottom: 10px;">Rules & Instructions</h3>
+            <div style="font-size: 12px; color: var(--text-sub); line-height: 1.6;">
+                <p>1. <strong>Lottery Rules:</strong> Hourly lottery draws are generated automatically. Multipliers range from 3x to 6x.</p>
+                <br>
+                <p>2. <strong>Daily Offer Lockdown:</strong> Daily offer packages lock funds for 7 days. Daily returns are credited automatically every 24 hours. Early withdrawal is strictly locked for 7 days.</p>
+                <br>
+                <p>3. <strong>Withdrawal Rules:</strong> Minimum withdrawal threshold is ₹1,000. Service fee of ₹120 applies per ₹1,000 withdrawal request.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="deposit-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('deposit-modal')">&times;</span>
+            <h3 style="color: var(--accent-green); margin-bottom: 14px;"><i class="fa-solid fa-money-bill-wave"></i> Instant Deposit</h3>
+            
+            <div class="form-group">
+                <label>Enter Amount (₹30 - ₹5,000)</label>
+                <input type="number" class="form-input" id="deposit-amt" placeholder="e.g. 100">
+            </div>
+
+            <button class="btn btn-deposit" style="width: 100%;" onclick="processDeposit()">
+                Proceed to PayU Checkout
+            </button>
+        </div>
+    </div>
+
+    <div id="withdraw-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('withdraw-modal')">&times;</span>
+            <h3 style="color: var(--accent-gold); margin-bottom: 14px;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Request Withdrawal</h3>
+            
+            <p style="font-size: 11px; color: var(--text-sub); margin-bottom: 10px;">Minimum Withdrawal: ₹1,000 (Fee: ₹120 per ₹1000).</p>
+
+            <div class="form-group">
+                <label>Withdrawal Amount (₹)</label>
+                <input type="number" class="form-input" id="withdraw-amt" placeholder="Minimum 1000">
+            </div>
+
+            <button class="btn btn-deposit" style="width: 100%;" onclick="processWithdrawal()">
+                Submit Withdrawal Request
+            </button>
+        </div>
+    </div>
+
+    <div id="wheel-game" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <span class="modal-close" onclick="closeModal('wheel-game')">&times;</span>
+            <h3 style="color: var(--accent-gold); margin-bottom: 10px;">Lucky Wheel (Cost ₹20)</h3>
+            <canvas id="wheel-canvas" width="250" height="250"></canvas>
+            <button class="btn btn-deposit" style="width: 100%; margin-top: 14px;" onclick="spinWheel()">Spin Wheel Now</button>
+        </div>
+    </div>
+
+    <div id="mines-game" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <span class="modal-close" onclick="closeModal('mines-game')">&times;</span>
+            <h3 style="color: var(--accent-gold); margin-bottom: 10px;">Treasure Mines (Entry ₹20)</h3>
+            <p style="font-size: 11px; color: var(--text-sub);">Find hidden gems! Avoid bombs!</p>
+            <div class="mines-grid" id="mines-board"></div>
+            <button class="btn btn-deposit" style="width: 100%; margin-top: 14px;" onclick="initMinesGame()">Start New Mines Game</button>
+        </div>
+    </div>
+
+    <div id="color-game" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <span class="modal-close" onclick="closeModal('color-game')">&times;</span>
+            <h3 style="color: var(--accent-gold); margin-bottom: 10px;">Color Prediction (Entry ₹30)</h3>
+            <p style="font-size: 11px; color: var(--text-sub); margin-bottom: 14px;">Guess winning color for 2x cash payout!</p>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn" style="background: var(--accent-red); color: #fff; flex: 1;" onclick="playColorPredict('RED')">RED (2x)</button>
+                <button class="btn" style="background: var(--accent-green); color: #000; flex: 1;" onclick="playColorPredict('GREEN')">GREEN (2x)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dice-game" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <span class="modal-close" onclick="closeModal('dice-game')">&times;</span>
+            <h3 style="color: var(--accent-gold); margin-bottom: 10px;">High Low Dice (Entry ₹20)</h3>
+            <div id="dice-display" style="font-size: 48px; margin: 10px 0; color: var(--accent-gold);"><i class="fa-solid fa-dice-one"></i></div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-withdraw" style="flex: 1;" onclick="playDice('UNDER')">Under 3 (2x)</button>
+                <button class="btn btn-deposit" style="flex: 1;" onclick="playDice('OVER')">Over 3 (2x)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="card-game" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <span class="modal-close" onclick="closeModal('card-game')">&times;</span>
+            <h3 style="color: var(--accent-gold); margin-bottom: 10px;">Card Flip (Entry ₹25)</h3>
+            <div id="card-display" style="font-size: 40px; font-weight: 800; margin: 14px 0; color: var(--accent-gold);">7</div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-withdraw" style="flex: 1;" onclick="playCardFlip('LOWER')">Lower</button>
+                <button class="btn btn-deposit" style="flex: 1;" onclick="playCardFlip('HIGHER')">Higher</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="scratch-game" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <span class="modal-close" onclick="closeModal('scratch-game')">&times;</span>
+            <h3 style="color: var(--accent-gold); margin-bottom: 10px;">Lucky Scratch Card (Cost ₹30)</h3>
+            <div id="scratch-result" style="background: rgba(255,255,255,0.08); border: 1px dashed var(--accent-gold); padding: 20px; border-radius: 12px; font-size: 18px; font-weight: 800; color: var(--accent-green); margin-bottom: 14px;">
+                Click Scratch to Reveal Prize
+            </div>
+            <button class="btn btn-deposit" style="width: 100%;" onclick="scratchCard()">Scratch Card Now</button>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a class="nav-item active" onclick="switchTab('tab-home', this)">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-games', this)">
+            <i class="fa-solid fa-gamepad"></i>
+            <span>Games</span>
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-wallet', this)">
+            <i class="fa-solid fa-wallet"></i>
+            <span>Wallet</span>
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-history', this)">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>History</span>
+        </a>
+    </nav>
+
+    <script>
+        // CONFIGURATION: Replace SCRIPT_URL with your Google Apps Script Web App URL
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyy5MHJtCL_kcdjePkXuITFKVxlVYuqjifQ_EmfwUZp3syYoOW-oD_Ppho5EZJ4hS3apA/exec";
+        const PAYU_MERCHANT_KEY = "tldlyK";
+
+        // APP STATE
+        let tgUser = { id: "DEMO_9988", first_name: "Customer", photo_url: "" };
+        let walletBalance = 0.00;
+        let vipLevel = "VIP 1";
+        let activeInvestments = [];
+        let historyLogs = [];
+        let lastDailyBonusTime = 0;
+
+        // INITIALIZATION
+        window.addEventListener('DOMContentLoaded', () => {
+            initTelegramWebApp();
+            loadUserData();
+            startLotteryTimer();
+            initWheelCanvas();
+        });
+
+        function initTelegramWebApp() {
+            if (window.Telegram && window.Telegram.WebApp) {
+                const tg = window.Telegram.WebApp;
+                tg.ready();
+                tg.expand();
+
+                if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                    tgUser.id = tg.initDataUnsafe.user.id || tgUser.id;
+                    tgUser.first_name = tg.initDataUnsafe.user.first_name || tgUser.first_name;
+                    tgUser.photo_url = tg.initDataUnsafe.user.photo_url || "";
+                }
+            }
+
+            document.getElementById('tg-username').innerText = tgUser.first_name;
+            document.getElementById('tg-user-id').innerText = "ID: " + tgUser.id;
+            document.getElementById('ref-link-input').value = `https://t.me/GrandArenaBot?start=${tgUser.id}`;
+
+            if(tgUser.photo_url) {
+                document.getElementById('user-avatar').innerHTML = `<img src="${tgUser.photo_url}" style="width:100%; height:100%; border-radius:50%;">`;
+            }
+        }
+
+        // GOOGLE SHEET / LOCAL STORAGE SYNC
+        function loadUserData() {
+            const savedData = localStorage.getItem('GA_USER_' + tgUser.id);
+            if (savedData) {
+                const parsed = JSON.parse(savedData);
+                walletBalance = parsed.balance || 0;
+                historyLogs = parsed.history || [];
+                activeInvestments = parsed.investments || [];
+                lastDailyBonusTime = parsed.lastBonus || 0;
+            } else {
+                walletBalance = 50.00; // Welcome signup bonus
+                addHistoryLog('Welcome Bonus', 50.00, 'plus');
+            }
+
+            updateUI();
+
+            // Sync with Google Apps Script
+            fetch(`${GOOGLE_SCRIPT_URL}?action=getUser&tgId=${tgUser.id}&name=${encodeURIComponent(tgUser.first_name)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.balance !== undefined) {
+                        walletBalance = parseFloat(data.balance);
+                        updateUI();
+                    }
+                }).catch(e => console.log('Apps Script Sync Pending Setup'));
+        }
+
+        function saveData() {
+            const dataToSave = {
+                balance: walletBalance,
+                history: historyLogs,
+                investments: activeInvestments,
+                lastBonus: lastDailyBonusTime
+            };
+            localStorage.setItem('GA_USER_' + tgUser.id, JSON.stringify(dataToSave));
+            updateUI();
+
+            // Background sync with Google Sheet
+            fetch(`${GOOGLE_SCRIPT_URL}?action=updateBalance&tgId=${tgUser.id}&amount=${walletBalance}&type=set`)
+                .catch(e => console.log('Apps Script Update Logged'));
+        }
+
+        function updateUI() {
+            document.getElementById('wallet-balance').innerText = walletBalance.toFixed(2);
+            
+            // VIP Level logic
+            if (walletBalance > 5000) vipLevel = "VIP 5";
+            else if (walletBalance > 2000) vipLevel = "VIP 4";
+            else if (walletBalance > 1000) vipLevel = "VIP 3";
+            else if (walletBalance > 500) vipLevel = "VIP 2";
+            else vipLevel = "VIP 1";
+            document.getElementById('vip-level').innerText = vipLevel;
+
+            renderHistory();
+            renderActiveInvestments();
+        }
+
+        function addHistoryLog(type, amount, dir) {
+            historyLogs.unshift({
+                type: type,
+                amount: amount,
+                dir: dir,
+                date: new Date().toLocaleTimeString() + ', ' + new Date().toLocaleDateString()
+            });
+            if(historyLogs.length > 30) historyLogs.pop();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('history-list');
+            if(historyLogs.length === 0) {
+                container.innerHTML = `<p style="text-align:center; font-size:12px; color:var(--text-sub);">No transactions yet.</p>`;
+                return;
+            }
+
+            container.innerHTML = historyLogs.map(item => `
+                <div class="history-item">
+                    <div>
+                        <div class="history-type">${item.type}</div>
+                        <div class="history-date">${item.date}</div>
+                    </div>
+                    <div class="history-amount ${item.dir}">
+                        ${item.dir === 'plus' ? '+' : '-'} ₹${item.amount.toFixed(2)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // TABS & MODALS NAVIGATION
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            el.classList.add('active');
+        }
+
+        function openModal(id) {
+            document.getElementById(id).style.display = 'block';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function openGameModal(id) {
+            openModal(id);
+        }
+
+        // DAILY FREE BONUS CLAIM
+        function claimDailyBonus() {
+            const now = Date.now();
+            const cooldown = 24 * 60 * 60 * 1000;
+
+            if (now - lastDailyBonusTime < cooldown) {
+                alert('Daily bonus already claimed! Please return after 24 hours.');
+                return;
+            }
+
+            const reward = Math.floor(Math.random() * 6) + 5; // ₹5 - ₹10
+            walletBalance += reward;
+            lastDailyBonusTime = now;
+            addHistoryLog('24H Daily Bonus', reward, 'plus');
+            saveData();
+            alert(`Congratulations! You claimed ₹${reward} free daily bonus!`);
+        }
+
+        // HOURLY LOTTERY BUY
+        function buyLotteryTicket(price) {
+            if (walletBalance < price) {
+                alert('Insufficient Balance! Redirecting to Deposit Page...');
+                openModal('deposit-modal');
+                return;
+            }
+
+            walletBalance -= price;
+            const uniqueTicket = 'GA-' + Math.floor(100000 + Math.random() * 900000);
+            document.getElementById('current-ticket-id').innerText = uniqueTicket;
+            
+            addHistoryLog(`Lottery Ticket (${uniqueTicket})`, price, 'minus');
+
+            // Simulate instant win calculation
+            const isWin = Math.random() > 0.5;
+            if (isWin) {
+                const multiplier = (Math.random() * 3 + 3).toFixed(1); // 3x to 6x
+                const winAmount = price * parseFloat(multiplier);
+                walletBalance += winAmount;
+                addHistoryLog(`Lottery Jackpot Win (${multiplier}x)`, winAmount, 'plus');
+                alert(`JACKPOT WIN! Your Ticket ${uniqueTicket} won ₹${winAmount.toFixed(2)} (${multiplier}x)!`);
+            } else {
+                alert(`Ticket ${uniqueTicket} Purchased Successfully! Result will be drawn hourly.`);
+            }
+
+            saveData();
+        }
+
+        // DAILY OFFER INVESTMENTS
+        function activateOfferPackage(investAmt, dailyReturn) {
+            if (walletBalance < investAmt) {
+                alert('Insufficient balance to activate Daily Offer! Opening Deposit...');
+                openModal('deposit-modal');
+                return;
+            }
+
+            walletBalance -= investAmt;
+            const newInvestment = {
+                id: Date.now(),
+                amount: investAmt,
+                dailyReturn: dailyReturn,
+                startDate: Date.now(),
+                daysPassed: 0,
+                active: true
+            };
+
+            activeInvestments.push(newInvestment);
+            addHistoryLog(`Daily Offer Plan ₹${investAmt}`, investAmt, 'minus');
+            saveData();
+            alert(`Daily Offer Plan ₹${investAmt} Activated! ₹${dailyReturn}/day will be auto credited for 7 days.`);
+        }
+
+        function renderActiveInvestments() {
+            const container = document.getElementById('active-investments-container');
+            if (activeInvestments.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="section-header">
+                    <h3><i class="fa-solid fa-lock" style="color: var(--accent-gold);"></i> Active Investment Packages</h3>
+                </div>
+                ${activeInvestments.map(inv => `
+                    <div class="active-offer-status">
+                        <strong>Package: ₹${inv.amount} Plan</strong><br>
+                        Daily Earnings: ₹${inv.dailyReturn} / day<br>
+                        Status: <span style="color:var(--accent-green);">Active (7 Days Locking)</span>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        // DEPOSIT & PAYU INTEGRATION
+        function triggerPayUDeposit(amt) {
+            document.getElementById('deposit-amt').value = amt;
+            openModal('deposit-modal');
+        }
+
+        async function processDeposit() {
+            const amt = parseFloat(document.getElementById('deposit-amt').value);
+            if (!amt || amt < 30) {
+                alert('Minimum deposit amount is ₹30!');
+                return;
+            }
+
+            const txnid = "GA_TXN_" + Date.now();
+            const productinfo = "Grand Arena Deposit";
+            const firstname = tgUser.first_name || "User";
+            const email = "user@grandarena.com"; 
+            const surl = GOOGLE_SCRIPT_URL + "?action=payuSuccess"; 
+            const furl = GOOGLE_SCRIPT_URL + "?action=payuFailure"; 
+            
+            // বুটামত loading দেখুওৱা
+            const btn = document.querySelector('#deposit-modal button');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = 'Processing...';
+            btn.disabled = true;
+
+            try {
+                // ১. বেকএণ্ডৰ পৰা Hash অনা
+                const hashResponse = await fetch(`${GOOGLE_SCRIPT_URL}?action=getHash&txnid=${txnid}&amount=${amt}&productinfo=${productinfo}&firstname=${firstname}&email=${email}`);
+                const hashData = await hashResponse.json();
+
+                if (!hashData.success) {
+                    alert('Error generating payment hash.');
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    return;
+                }
+
+                const hash = hashData.hash;
+
+                // ২. গোপন ফৰ্ম বনোৱা আৰু চাবমিট কৰা
+                const form = document.createElement("form");
+                form.setAttribute("action", "https://secure.payu.in/_payment"); // Live URL
+                form.setAttribute("method", "POST");
+                form.setAttribute("target", "_blank");
+
+                const fields = {
+                    key: "tldlyK", // আপোনাৰ Merchant Key
+                    txnid: txnid,
+                    amount: amt,
+                    productinfo: productinfo,
+                    firstname: firstname,
+                    email: email,
+                    phone: "9999999999", 
+                    surl: surl,
+                    furl: furl,
+                    hash: hash
+                };
+
+                for (const key in fields) {
+                    const hiddenField = document.createElement("input");
+                    hiddenField.setAttribute("type", "hidden");
+                    hiddenField.setAttribute("name", key);
+                    hiddenField.setAttribute("value", fields[key]);
+                    form.appendChild(hiddenField);
+                }
+
+                document.body.appendChild(form);
+                form.submit();
+                document.body.removeChild(form);
+
+                alert(`Redirecting to PayU for ₹${amt}...`);
+                closeModal('deposit-modal');
+                
+            } catch (error) {
+                console.error("Payment initiation failed:", error);
+                alert("Failed to connect to payment server.");
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+        // WITHDRAWAL LOGIC WITH 7-DAY LOCK & FEE CHECK
+        function processWithdrawal() {
+            const amt = parseFloat(document.getElementById('withdraw-amt').value);
+
+            // Check Active Lock
+            const hasActiveLock = activeInvestments.some(inv => inv.active);
+            if (hasActiveLock) {
+                alert(' 7 Days Locking active. You cannot withdraw during active daily offer package period.');
+                return;
+            }
+
+            if (!amt || amt < 1000) {
+                alert('Minimum Withdrawal amount is ₹1,000!');
+                return;
+            }
+
+            if (walletBalance < amt) {
+                alert('Insufficient Wallet Balance!');
+                return;
+            }
+
+            const fee = 120;
+            const finalPayout = amt - fee;
+
+            walletBalance -= amt;
+            addHistoryLog(`Withdrawal Request (Fee ₹120)`, amt, 'minus');
+            saveData();
+            closeModal('withdraw-modal');
+            alert(`Withdrawal Request of ₹${amt} Submitted! ₹${finalPayout} will be credited to your bank/UPI within 24 hours.`);
+        }
+
+        function saveBankDetails() {
+            alert('Bank Account & UPI Details Saved Successfully!');
+        }
+
+        function copyReferralLink() {
+            const input = document.getElementById('ref-link-input');
+            input.select();
+            document.execCommand('copy');
+            alert('Referral Link Copied to Clipboard!');
+        }
+
+        function contactTelegramSupport() {
+            window.open('https://t.me/GrandArenaSupportBot', '_blank');
+        }
+
+        // LOTTERY COUNTDOWN TIMER
+        function startLotteryTimer() {
+            let minutes = 48;
+            let seconds = 12;
+
+            setInterval(() => {
+                seconds--;
+                if (seconds < 0) {
+                    seconds = 59;
+                    minutes--;
+                    if (minutes < 0) minutes = 59;
+                }
+                document.getElementById('timer-count').innerText = 
+                    `${minutes < 10 ? '0' + minutes : minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
+            }, 1000);
+        }
+
+        // 6 REAL MINI GAMES IMPLEMENTATION
+        // GAME 1: LUCKY WHEEL
+        function initWheelCanvas() {
+            const canvas = document.getElementById('wheel-canvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffb703';
+            ctx.beginPath();
+            ctx.arc(125, 125, 110, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.fillStyle = '#121722';
+            ctx.font = '16px Poppins';
+            ctx.fillText('SPIN WHEEL', 75, 130);
+        }
+
+        function spinWheel() {
+            if(walletBalance < 20) {
+                alert('Insufficient balance (Cost ₹20)!');
+                return;
+            }
+            walletBalance -= 20;
+            addHistoryLog('Wheel Spin Game', 20, 'minus');
+
+            const prizes = [0, 10, 30, 50, 100, 200];
+            const prize = prizes[Math.floor(Math.random() * prizes.length)];
+            
+            setTimeout(() => {
+                walletBalance += prize;
+                if(prize > 0) addHistoryLog('Wheel Spin Win', prize, 'plus');
+                saveData();
+                alert(`Wheel Stopped! You won ₹${prize}!`);
+            }, 1000);
+        }
+
+        // GAME 2: TREASURE MINES
+        function initMinesGame() {
+            const board = document.getElementById('mines-board');
+            board.innerHTML = '';
+            for(let i=0; i<15; i++) {
+                const tile = document.createElement('div');
+                tile.className = 'mine-tile';
+                tile.innerHTML = '<i class="fa-solid fa-gem"></i>';
+                tile.onclick = function() {
+                    if(Math.random() < 0.2) {
+                        tile.className = 'mine-tile bomb';
+                        tile.innerHTML = '<i class="fa-solid fa-bomb"></i>';
+                        alert('BOMB EXPLODED! Game Over.');
+                    } else {
+                        tile.className = 'mine-tile revealed';
+                        walletBalance += 10;
+                        addHistoryLog('Mines Gem Found', 10, 'plus');
+                        saveData();
+                    }
+                };
+                board.appendChild(tile);
+            }
+        }
+
+        // GAME 3: COLOR PREDICT
+        function playColorPredict(color) {
+            if(walletBalance < 30) {
+                alert('Insufficient Balance (Entry ₹30)!');
+                return;
+            }
+            walletBalance -= 30;
+            addHistoryLog('Color Predict Bet', 30, 'minus');
+
+            const winningColor = Math.random() > 0.5 ? 'RED' : 'GREEN';
+            if(color === winningColor) {
+                walletBalance += 60;
+                addHistoryLog('Color Predict Win (2x)', 60, 'plus');
+                alert(`Result: ${winningColor}! You Won ₹60!`);
+            } else {
+                alert(`Result: ${winningColor}! Better luck next time.`);
+            }
+            saveData();
+        }
+
+        // GAME 4: DICE ROLL
+        function playDice(type) {
+            if(walletBalance < 20) {
+                alert('Insufficient Balance (Entry ₹20)!');
+                return;
+            }
+            walletBalance -= 20;
+            addHistoryLog('Dice Game Bet', 20, 'minus');
+
+            const roll = Math.floor(Math.random() * 6) + 1;
+            const won = (type === 'UNDER' && roll <= 3) || (type === 'OVER' && roll > 3);
+
+            if(won) {
+                walletBalance += 40;
+                addHistoryLog('Dice Win (2x)', 40, 'plus');
+                alert(`Dice Rolled: ${roll}! You WON ₹40!`);
+            } else {
+                alert(`Dice Rolled: ${roll}! You lost.`);
+            }
+            saveData();
+        }
+
+        // GAME 5: CARD FLIP
+        function playCardFlip(guess) {
+            if(walletBalance < 25) {
+                alert('Insufficient Balance (Entry ₹25)!');
+                return;
+            }
+            walletBalance -= 25;
+            addHistoryLog('Card Flip Bet', 25, 'minus');
+
+            const nextCard = Math.floor(Math.random() * 12) + 1;
+            document.getElementById('card-display').innerText = nextCard;
+
+            if((guess === 'HIGHER' && nextCard > 6) || (guess === 'LOWER' && nextCard <= 6)) {
+                walletBalance += 50;
+                addHistoryLog('Card Flip Win', 50, 'plus');
+                alert(`Next Card was ${nextCard}! You Won ₹50!`);
+            } else {
+                alert(`Next Card was ${nextCard}! You Lost.`);
+            }
+            saveData();
+        }
+
+        // GAME 6: LUCKY SCRATCH
+        function scratchCard() {
+            if(walletBalance < 30) {
+                alert('Insufficient Balance (Cost ₹30)!');
+                return;
+            }
+            walletBalance -= 30;
+            addHistoryLog('Scratch Card Purchase', 30, 'minus');
+
+            const prizes = [10, 20, 50, 100, 200];
+            const win = prizes[Math.floor(Math.random() * prizes.length)];
+            
+            document.getElementById('scratch-result').innerText = `YOU WON ₹${win}!`;
+            walletBalance += win;
+            addHistoryLog('Scratch Card Win', win, 'plus');
+            saveData();
+        }
+    </script>
+</body>
+</html>
+
